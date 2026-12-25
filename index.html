@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Un Ramo para Vos</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    width: 100%;
+    background: radial-gradient(circle at top, #fff0f3 0%, #ffd6e0 55%, #f4b6c2 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    padding: 16px;
+  }
+
+  /* Partículas flotantes de fondo */
+  .bg-particles {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .particle {
+    position: absolute;
+    bottom: -30px;
+    font-size: 16px;
+    opacity: 0.45;
+    animation: floatUp linear infinite;
+  }
+
+  @keyframes floatUp {
+    0% {
+      transform: translateY(0) rotate(0deg) scale(0.8);
+      opacity: 0;
+    }
+    15% { opacity: 0.55; }
+    85% { opacity: 0.55; }
+    100% {
+      transform: translateY(-110vh) rotate(360deg) scale(1.2);
+      opacity: 0;
+    }
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 400px;
+  }
+
+  h1 {
+    color: #880e4f;
+    font-size: 1.55rem;
+    text-align: center;
+    margin-bottom: 6px;
+    text-shadow: 0 2px 4px rgba(255,255,255,0.8);
+    letter-spacing: 0.3px;
+  }
+
+  .subtitle {
+    color: #ad1457;
+    font-size: 0.92rem;
+    text-align: center;
+    margin-bottom: 10px;
+    opacity: 0.9;
+  }
+
+  /* Contenedor del ramo */
+  .bouquet-wrapper {
+    width: 100%;
+    max-width: 340px;
+    aspect-ratio: 3 / 3.8;
+    position: relative;
+    animation: gentleSway 4.5s ease-in-out infinite;
+    transform-origin: bottom center;
+  }
+
+  @keyframes gentleSway {
+    0%, 100% { transform: rotate(-1.5deg); }
+    50% { transform: rotate(1.5deg); }
+  }
+
+  svg.bouquet-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 12px 18px rgba(136, 14, 79, 0.18));
+  }
+
+  /* Interacción de cada rosa */
+  .rose-btn {
+    cursor: pointer;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    animation: pulseGlow 3s ease-in-out infinite;
+  }
+
+  .rose-btn:hover, .rose-btn:active {
+    transform: scale(1.18);
+    filter: brightness(1.12) drop-shadow(0 0 10px rgba(233, 30, 99, 0.65));
+  }
+
+  .rose-btn.read {
+    animation: none;
+    filter: saturate(0.88) drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
+  }
+
+  @keyframes pulseGlow {
+    0%, 100% { filter: drop-shadow(0 0 2px rgba(233, 30, 99, 0.2)); }
+    50% { filter: drop-shadow(0 0 9px rgba(233, 30, 99, 0.55)); }
+  }
+
+  /* Desfase suave en el brillo de cada rosa */
+  .rose-btn:nth-child(2) { animation-delay: 0.4s; }
+  .rose-btn:nth-child(3) { animation-delay: 0.9s; }
+  .rose-btn:nth-child(4) { animation-delay: 1.4s; }
+  .rose-btn:nth-child(5) { animation-delay: 1.9s; }
+  .rose-btn:nth-child(6) { animation-delay: 2.3s; }
+
+  .counter {
+    margin-top: 10px;
+    background: rgba(255, 255, 255, 0.72);
+    color: #880e4f;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(136, 14, 79, 0.1);
+  }
+
+  /* Modal del mensaje */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(74, 14, 46, 0.45);
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 10;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .modal-card {
+    background: #ffffff;
+    width: 100%;
+    max-width: 340px;
+    border-radius: 24px;
+    padding: 28px 24px 22px;
+    text-align: center;
+    box-shadow: 0 20px 45px rgba(136, 14, 79, 0.28);
+    border: 2px solid #fce4ec;
+    transform: scale(0.8) translateY(20px);
+    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+  }
+
+  .modal-overlay.active .modal-card {
+    transform: scale(1) translateY(0);
+  }
+
+  .modal-icon {
+    font-size: 2.4rem;
+    margin-bottom: 10px;
+    display: inline-block;
+    animation: popHeart 0.6s ease;
+  }
+
+  @keyframes popHeart {
+    0% { transform: scale(0.5); }
+    60% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+
+  .modal-title {
+    color: #c2185b;
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+  }
+
+  .modal-text {
+    color: #4a2333;
+    font-size: 1.12rem;
+    line-height: 1.5;
+    margin-bottom: 22px;
+    word-wrap: break-word;
+    overflow-wrap: anywhere;
+  }
+
+  .close-btn {
+    background: linear-gradient(135deg, #e91e63, #ad1457);
+    color: #fff;
+    border: none;
+    padding: 11px 28px;
+    border-radius: 25px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 6px 14px rgba(233, 30, 99, 0.3);
+    transition: transform 0.15s ease;
+  }
+
+  .close-btn:active {
+    transform: scale(0.95);
+  }
+</style>
+</head>
+<body>
+
+  <!-- Partículas de fondo -->
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="container">
+    <h1>Un ramo para vos 🌹</h1>
+    <p class="subtitle">Tocá cada rosa para descubrir su mensaje</p>
+
+    <div class="bouquet-wrapper">
+      <svg class="bouquet-svg" viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <!-- Gradiente de papel del ramo -->
+          <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fff8f0"/>
+            <stop offset="100%" stop-color="#f3e0d2"/>
+          </linearGradient>
+          <linearGradient id="paperInner" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#f7e6d8"/>
+            <stop offset="100%" stop-color="#e5cbb8"/>
+          </linearGradient>
+          <!-- Gradiente de tallos y hojas -->
+          <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4caf50"/>
+            <stop offset="100%" stop-color="#1b5e20"/>
+          </linearGradient>
+          <!-- Gradiente de moño -->
+          <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f06292"/>
+            <stop offset="100%" stop-color="#ad1457"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Papel trasero del ramo -->
+        <path d="M55,165 L150,355 L245,165 Q150,110 55,165 Z" fill="url(#paperInner)" stroke="#d9bc9f" stroke-width="2"/>
+
+        <!-- Tallos -->
+        <g stroke="#2e7d32" stroke-width="6" stroke-linecap="round" fill="none">
+          <path d="M150,335 Q125,220 92,145"/>
+          <path d="M150,335 Q145,205 150,112"/>
+          <path d="M150,335 Q175,220 208,145"/>
+          <path d="M150,335 Q110,235 72,190"/>
+          <path d="M150,335 Q150,245 150,175"/>
+          <path d="M150,335 Q190,235 228,190"/>
+        </g>
+
+        <!-- Hojas verdes -->
+        <g fill="url(#leafGrad)">
+          <path d="M110,205 Q75,180 65,215 Q95,225 110,205 Z"/>
+          <path d="M190,205 Q225,180 235,215 Q205,225 190,205 Z"/>
+          <path d="M125,155 Q95,120 115,95 Q138,125 125,155 Z"/>
+          <path d="M175,155 Q205,120 185,95 Q162,125 175,155 Z"/>
+          <path d="M90,170 Q48,145 50,178 Q72,188 90,170 Z"/>
+          <path d="M210,170 Q252,145 250,178 Q228,188 210,170 Z"/>
+        </g>
+
+        <!-- Papel envoltorio delantero -->
+        <path d="M62,215 L145,355 L155,355 L238,215 Q195,235 150,248 Q105,235 62,215 Z" fill="url(#paperGrad)" stroke="#d9bc9f" stroke-width="2"/>
+        <path d="M62,215 Q105,248 150,260 Q195,248 238,215 L150,355 Z" fill="none" stroke="#e2cab3" stroke-width="1.5"/>
+
+        <!-- Cinta y moño -->
+        <path d="M122,292 Q150,305 178,292 L173,310 Q150,322 127,310 Z" fill="url(#ribbonGrad)"/>
+        <path d="M150,302 C115,270 100,315 145,308 Z" fill="url(#ribbonGrad)"/>
+        <path d="M150,302 C185,270 200,315 155,308 Z" fill="url(#ribbonGrad)"/>
+        <path d="M146,306 L128,348 L138,342 L150,310 Z" fill="#c2185b"/>
+        <path d="M154,306 L172,348 L162,342 L150,310 Z" fill="#c2185b"/>
+        <circle cx="150" cy="303" r="8" fill="#ad1457"/>
+
+        <!-- Las 6 Rosas Interactivas (se generan dinámicamente en este grupo) -->
+        <g id="roses-layer"></g>
+      </svg>
+    </div>
+
+    <div class="counter" id="counter">Mensajes leídos: 0 / 6</div>
+  </div>
+
+  <!-- Ventana emergente para el mensaje -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-card">
+      <div class="modal-icon" id="modal-icon">🌹</div>
+      <div class="modal-title" id="modal-title">Rosa #1</div>
+      <p class="modal-text" id="modal-text"></p>
+      <button class="close-btn" id="close-btn">Cerrar</button>
+    </div>
+  </div>
+
+<script>
+  // Tus 6 mensajes
+  const messages = [
+    "te quiero mucho",
+    "texto de prueba mensaje 2 un poco mas largo",
+    "prueba de mensaje 3 para que sirva de prueba",
+    "jksdhfksdj hskdfjhsdfkj skjfdsdkjfhsdf  ksjfhksjdfhsd kjsdfhkjsfh s fkjshf ksjd fh",
+    "este mensaje es un poco mas lindo",
+    "este es el ultimo mensaje"
+  ];
+
+  // Posiciones y tonos de cada una de las 6 rosas en el ramo
+  const rosePositions = [
+    { x: 150, y: 105, scale: 1.05, c1: "#ff4d6d", c2: "#c9184a", c3: "#800f2f" }, // 1 - Arriba centro
+    { x: 96,  y: 138, scale: 0.98, c1: "#ff5c8a", c2: "#d81b60", c3: "#880e4f" }, // 2 - Arriba izquierda
+    { x: 204, y: 138, scale: 0.98, c1: "#ff4d6d", c2: "#c9184a", c3: "#800f2f" }, // 3 - Arriba derecha
+    { x: 76,  y: 192, scale: 0.95, c1: "#e91e63", c2: "#ad1457", c3: "#6a1b9a" }, // 4 - Abajo izquierda
+    { x: 150, y: 175, scale: 1.08, c1: "#ff758f", c2: "#e91e63", c3: "#9d0208" }, // 5 - Centro frente
+    { x: 224, y: 192, scale: 0.95, c1: "#ff5c8a", c2: "#c2185b", c3: "#7b1fa2" }  // 6 - Abajo derecha
+  ];
+
+  const readSet = new Set();
+  const rosesLayer = document.getElementById("roses-layer");
+  const svgNS = "http://www.w3.org/2000/svg";
+
+  function createEl(tag, attrs) {
+    const el = document.createElementNS(svgNS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, v);
+    }
+    return el;
+  }
+
+  // Dibujar las 6 rosas en SVG
+  rosePositions.forEach((pos, idx) => {
+    const g = createEl("g", {
+      class: "rose-btn",
+      transform: `translate(${pos.x}, ${pos.y}) scale(${pos.scale})`,
+      "data-index": idx
+    });
+
+    // Área táctil invisible más grande para que sea fácil tocar en el celular
+    g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 34, fill: "transparent" }));
+
+    // Pétalos exteriores
+    g.appendChild(createEl("circle", { cx: -12, cy: -8, r: 16, fill: pos.c2 }));
+    g.appendChild(createEl("circle", { cx: 12,  cy: -8, r: 16, fill: pos.c2 }));
+    g.appendChild(createEl("circle", { cx: -14, cy: 10, r: 15, fill: pos.c3 }));
+    g.appendChild(createEl("circle", { cx: 14,  cy: 10, r: 15, fill: pos.c3 }));
+    g.appendChild(createEl("circle", { cx: 0,   cy: 14, r: 16, fill: pos.c2 }));
+    g.appendChild(createEl("circle", { cx: 0,   cy: -14, r: 15, fill: pos.c1 }));
+
+    // Pétalos internos en espiral
+    g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 19, fill: pos.c1 }));
+    g.appendChild(createEl("path", {
+      d: "M-12,-4 C-12,-14 10,-14 12,-2 C14,10 -6,16 -10,6 C-13,-2 2,-10 7,-2 C10,4 0,9 -4,4 C-6,1 0,-3 2,0",
+      fill: "none",
+      stroke: pos.c3,
+      "stroke-width": "2.6",
+      "stroke-linecap": "round"
+    }));
+
+    // Pequeño número sutil en cada rosa
+    const badge = createEl("circle", { cx: 0, cy: 0, r: 9.5, fill: "rgba(255,255,255,0.88)" });
+    const numText = createEl("text", {
+      x: 0,
+      y: 3.5,
+      "text-anchor": "middle",
+      "font-size": "10",
+      "font-weight": "700",
+      fill: pos.c3
+    });
+    numText.textContent = idx + 1;
+
+    g.appendChild(badge);
+    g.appendChild(numText);
+
+    g.addEventListener("click", () => openMessage(idx, g, badge, numText));
+    rosesLayer.appendChild(g);
+  });
+
+  // Modal logic
+  const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modal-title");
+  const modalText = document.getElementById("modal-text");
+  const modalIcon = document.getElementById("modal-icon");
+  const closeBtn = document.getElementById("close-btn");
+  const counterEl = document.getElementById("counter");
+
+  function openMessage(idx, roseGroup, badge, numText) {
+    modalTitle.textContent = `Rosa #${idx + 1}`;
+    modalText.textContent = messages[idx];
+    modalIcon.textContent = idx === messages.length - 1 ? "💖" : "🌹";
+    modal.classList.add("active");
+
+    // Marcar como leída
+    if (!readSet.has(idx)) {
+      readSet.add(idx);
+      roseGroup.classList.add("read");
+      badge.setAttribute("fill", "#4caf50");
+      numText.setAttribute("fill", "#ffffff");
+      numText.textContent = "✓";
+      counterEl.textContent = `Mensajes leídos: ${readSet.size} / ${messages.length}`;
+    }
+  }
+
+  closeBtn.addEventListener("click", () => modal.classList.remove("active"));
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.classList.remove("active");
+  });
+
+  // Generar partículas flotantes en el fondo
+  const particlesContainer = document.getElementById("particles");
+  const symbols = ["🌸", "💖", "✨", "💕", "🌷"];
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement("span");
+    p.className = "particle";
+    p.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+    p.style.left = Math.random() * 100 + "%";
+    p.style.fontSize = (12 + Math.random() * 14) + "px";
+    p.style.animationDuration = (7 + Math.random() * 8) + "s";
+    p.style.animationDelay = (Math.random() * 8) + "s";
+    particlesContainer.appendChild(p);
+  }
+</script>
+</body>
+</html>
