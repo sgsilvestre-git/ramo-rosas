@@ -78,86 +78,98 @@
 
   .bouquet-wrapper {
     width: 100%;
-    max-width: 350px;
-    aspect-ratio: 3 / 4.25;
+    max-width: 360px;
+    aspect-ratio: 1 / 1;
     position: relative;
     animation: gentleSway 5s ease-in-out infinite;
     transform-origin: bottom center;
+    border-radius: 20px;
   }
 
   @keyframes gentleSway {
-    0%, 100% { transform: rotate(-1.2deg); }
-    50% { transform: rotate(1.2deg); }
+    0%, 100% { transform: rotate(-1.1deg); }
+    50% { transform: rotate(1.1deg); }
   }
 
-  svg.bouquet-svg {
+  .bouquet-img {
     width: 100%;
     height: 100%;
-    overflow: visible;
-    filter: drop-shadow(0 14px 22px rgba(108, 18, 36, 0.22));
+    object-fit: contain;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter: drop-shadow(0 14px 22px rgba(108, 18, 36, 0.2));
   }
 
-  .ink {
-    stroke: #231117;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  /* Capa interactiva sobre las rosas del ramo */
+  .roses-overlay {
+    position: absolute;
+    inset: 0;
   }
 
-  .rose-btn {
+  .rose-hotspot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 15%;
+    height: 15%;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
     cursor: pointer;
-    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(var(--s));
-    transition: transform 0.22s ease, filter 0.22s ease;
-    animation: pulseGlow 3.2s ease-in-out infinite;
     outline: none;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
-  .rose-btn:hover,
-  .rose-btn:focus-visible {
-    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(calc(var(--s) * 1.1));
-    filter: brightness(1.07) drop-shadow(0 0 10px rgba(214, 24, 52, 0.55));
+  .rose-hotspot:hover,
+  .rose-hotspot:focus-visible {
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 0 14px rgba(255, 255, 255, 0.85);
   }
 
-  .rose-btn:active {
-    transform: translate(var(--x), var(--y)) rotate(var(--r)) scale(calc(var(--s) * 1.03));
+  /* Efecto de rosa blanca al marcarla usando la misma imagen recortada y aclarada */
+  .rose-hotspot .white-rose-layer {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease;
+    background-image: var(--bouquet-url);
+    background-repeat: no-repeat;
+    background-size: var(--bg-w) var(--bg-h);
+    background-position: var(--bg-x) var(--bg-y);
+    filter: grayscale(1) brightness(1.65) contrast(0.92);
+    mix-blend-mode: screen;
   }
 
-  /* Rosa blanca ilustrada al seleccionarla */
-  .rose-btn.read {
-    animation: none;
-    filter: drop-shadow(0 0 9px rgba(255, 255, 255, 0.95));
+  .rose-hotspot.read .white-rose-layer {
+    opacity: 1;
   }
 
-  .rose-btn.read .r-dark     { fill: #d7cbd4; }
-  .rose-btn.read .r-mid      { fill: #efe8ed; }
-  .rose-btn.read .r-light    { fill: #ffffff; }
-  .rose-btn.read .r-highlight{ fill: #fffdfd; opacity: 0.95; }
-  .rose-btn.read .r-stroke   { stroke: #6e5968; }
-
-  @keyframes pulseGlow {
-    0%, 100% { filter: drop-shadow(0 0 1px rgba(180, 15, 40, 0.15)); }
-    50% { filter: drop-shadow(0 0 7px rgba(214, 24, 52, 0.38)); }
-  }
-
-  .bouquet-tag-bg {
-    fill: #fff8f5;
-    stroke: #231117;
-    stroke-width: 1.8;
-    filter: drop-shadow(0 3px 6px rgba(35, 17, 23, 0.18));
-  }
-
-  .bouquet-tag-text {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    font-size: 12.5px;
+  /* Nombre del ramo sin recuadro, centrado y más abajo sobre el papel kraft */
+  .bouquet-label {
+    position: absolute;
+    left: 50%;
+    top: 66%;
+    transform: translate(-50%, -50%);
+    max-width: 34%;
+    text-align: center;
+    font-family: 'Georgia', 'Times New Roman', serif;
+    font-style: italic;
     font-weight: 700;
-    fill: #5a1220;
-    text-anchor: middle;
-    dominant-baseline: central;
-    letter-spacing: 0.4px;
+    font-size: clamp(0.72rem, 2.8vw, 0.92rem);
+    line-height: 1.15;
+    color: #3f2314;
+    text-shadow: 0 1px 0 rgba(255, 240, 220, 0.75);
+    pointer-events: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   .counter {
     margin-top: 8px;
-    background: rgba(255, 255, 255, 0.78);
+    background: rgba(255, 255, 255, 0.8);
     color: #7d1128;
     padding: 6px 15px;
     border-radius: 20px;
@@ -229,89 +241,18 @@
     <h1>Un ramo para vos 🌹</h1>
     <p class="subtitle">Tocá cada rosa para descubrir su mensaje</p>
 
-    <div class="bouquet-wrapper">
-      <svg class="bouquet-svg" viewBox="0 0 320 440" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <linearGradient id="wrapBack" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#e9d2cf"/>
-            <stop offset="100%" stop-color="#cca9a6"/>
-          </linearGradient>
-          <linearGradient id="wrapFront" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#fdf0ee"/>
-            <stop offset="65%" stop-color="#edd6d3"/>
-            <stop offset="100%" stop-color="#d7b9b6"/>
-          </linearGradient>
-          <linearGradient id="ribbonMain" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#e0243d"/>
-            <stop offset="55%" stop-color="#b51228"/>
-            <stop offset="100%" stop-color="#760716"/>
-          </linearGradient>
-          <linearGradient id="stemGreen" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#5d8c29"/>
-            <stop offset="100%" stop-color="#2f5212"/>
-          </linearGradient>
-        </defs>
-
-        <!-- Tallos inferiores -->
-        <g fill="url(#stemGreen)" class="ink" stroke-width="2">
-          <rect x="122" y="345" width="7" height="58" rx="3" transform="rotate(8 125 345)"/>
-          <rect x="134" y="345" width="7" height="66" rx="3" transform="rotate(3 137 345)"/>
-          <rect x="148" y="345" width="8" height="72" rx="3"/>
-          <rect x="162" y="345" width="7" height="68" rx="3" transform="rotate(-3 165 345)"/>
-          <rect x="174" y="345" width="7" height="60" rx="3" transform="rotate(-7 177 345)"/>
-          <rect x="186" y="345" width="6" height="52" rx="3" transform="rotate(-12 189 345)"/>
-        </g>
-
-        <!-- Papel trasero del ramo (estilo ilustración) -->
-        <path class="ink" stroke-width="2.4" fill="url(#wrapBack)"
-              d="M214,34 L268,94 L277,156 L252,250 L160,342 L62,218 L48,118 L112,86 L214,34 Z"/>
-        <path class="ink" stroke-width="1.8" fill="none" d="M214,34 L218,136 L277,156"/>
-        <path class="ink" stroke-width="1.8" fill="none" d="M48,118 L108,162 L92,248"/>
-
-        <!-- Hojas de fondo -->
-        <g fill="#45781d" class="ink" stroke-width="1.8">
-          <path d="M128,88 C115,62 128,46 135,78 Z"/>
-          <path d="M218,96 C238,72 254,82 225,112 Z"/>
-          <path d="M62,158 C38,148 44,132 76,148 Z"/>
-          <path d="M256,174 C282,165 278,184 246,188 Z"/>
-          <path d="M98,236 C70,224 76,204 108,224 Z"/>
-          <path d="M222,244 C248,236 244,254 214,256 Z"/>
-        </g>
-
-        <!-- Capa de 12 rosas -->
-        <g id="roses-layer"></g>
-
-        <!-- Papel delantero con pliegues -->
-        <path class="ink" stroke-width="2.4" fill="url(#wrapFront)"
-              d="M42,175 Q92,226 154,256 Q216,236 278,176 L248,274 L182,356 L138,356 L72,272 Z"/>
-        <path class="ink" stroke-width="1.7" fill="#dec2bf"
-              d="M42,175 L82,238 L66,274 L112,318 L138,356 L72,272 Z"/>
-        <path class="ink" stroke-width="1.7" fill="#e6cbc8"
-              d="M278,176 L236,244 L250,278 L198,324 L182,356 L248,274 Z"/>
-        <path class="ink" stroke-width="1.6" fill="none"
-              d="M96,246 Q155,286 224,248 M112,282 Q158,318 208,284"/>
-
-        <!-- Etiqueta centrada y más abajo con el nombre del ramo -->
-        <g id="bouquet-label-group" transform="translate(160, 292)">
-          <rect id="bouquet-tag-rect" class="bouquet-tag-bg" x="-72" y="-14" width="144" height="28" rx="14"/>
-          <text id="bouquet-tag-text" class="bouquet-tag-text">Ramo 1</text>
-        </g>
-
-        <!-- Moño rojo grande en la base -->
-        <g class="ink" stroke-width="2.3" fill="url(#ribbonMain)">
-          <!-- Colas -->
-          <path d="M142,354 L106,422 L126,412 L138,434 L162,360 Z"/>
-          <path d="M176,354 L214,428 L194,416 L186,438 L158,360 Z"/>
-          <!-- Lazos -->
-          <path d="M150,348 C108,324 88,368 122,385 C138,392 150,372 156,358 Z"/>
-          <path d="M170,348 C214,324 234,370 198,388 C182,395 170,374 164,358 Z"/>
-          <!-- Nudo central -->
-          <rect x="145" y="338" width="30" height="26" rx="7" fill="#c91832"/>
-        </g>
-      </svg>
+    <div class="bouquet-wrapper" id="bouquet-wrapper">
+      <img
+        id="bouquet-img"
+        class="bouquet-img"
+        src="./ramo rosas svg2.avif"
+        alt="Ramo de rosas"
+      >
+      <div class="roses-overlay" id="roses-overlay"></div>
+      <div class="bouquet-label" id="bouquet-label">Ramo 1</div>
     </div>
 
-    <div class="counter" id="counter">Rosas marcadas: 0 / 12</div>
+    <div class="counter" id="counter">Rosas marcadas: 0 / 8</div>
   </div>
 
   <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
@@ -324,56 +265,49 @@
   </div>
 
 <script>
-  const TOTAL_ROSES = 12;
-  let bouquetName = "Ramo 1";
+  // Imagen base del ramo (ajustá el nombre si lo guardás sin espacios)
+  const RED_BOUQUET_SRC = "./ramo rosas svg2.avif";
 
-  // Array de 12 posiciones: vacío ("") significa que solo cambia de color sin abrir modal
-  let messages = Array(TOTAL_ROSES).fill("");
-
-  // Distribución inspirada en el ramo de 12 rosas de la imagen
-  const roseConfig = [
-    { x: 112, y: 102, r: -8,  s: 0.92, d: "#7a0c1d", m: "#b8142b", l: "#e0243d", h: "#ff6b7d" },
-    { x: 162, y: 98,  r: 2,   s: 0.96, d: "#6e0a19", m: "#ad1228", l: "#d81f38", h: "#ff6578" },
-    { x: 214, y: 96,  r: 10,  s: 0.93, d: "#7a0c1d", m: "#b8142b", l: "#e0243d", h: "#ff6b7d" },
-    { x: 76,  y: 132, r: -14, s: 0.90, d: "#690917", m: "#a61025", l: "#cf1d34", h: "#f75e72" },
-    { x: 138, y: 144, r: -4,  s: 1.00, d: "#730b1a", m: "#b4132a", l: "#dc223b", h: "#ff6b7d" },
-    { x: 196, y: 134, r: 6,   s: 0.96, d: "#6e0a19", m: "#ad1228", l: "#d81f38", h: "#ff6578" },
-    { x: 248, y: 142, r: 15,  s: 0.91, d: "#690917", m: "#a61025", l: "#cf1d34", h: "#f75e72" },
-    { x: 104, y: 178, r: -10, s: 0.97, d: "#730b1a", m: "#b4132a", l: "#dc223b", h: "#ff6b7d" },
-    { x: 164, y: 184, r: 2,   s: 1.03, d: "#690917", m: "#ad1228", l: "#e0243d", h: "#ff7284" },
-    { x: 222, y: 186, r: 9,   s: 0.96, d: "#730b1a", m: "#b4132a", l: "#dc223b", h: "#ff6b7d" },
-    { x: 118, y: 226, r: -12, s: 0.98, d: "#690917", m: "#a61025", l: "#cf1d34", h: "#f75e72" },
-    { x: 178, y: 230, r: 5,   s: 1.00, d: "#7a0c1d", m: "#b8142b", l: "#e0243d", h: "#ff6b7d" }
+  // Coordenadas (%) aproximadas de las 8 rosas visibles en "ramo rosas svg2.avif"
+  const roseSpots = [
+    { x: 40.5, y: 17.0, size: 12.5 }, // 1 - arriba izq
+    { x: 53.0, y: 16.5, size: 14.5 }, // 2 - arriba der
+    { x: 35.0, y: 24.5, size: 15.5 }, // 3 - media izq
+    { x: 50.5, y: 27.5, size: 17.5 }, // 4 - centro
+    { x: 66.5, y: 24.5, size: 15.5 }, // 5 - media der
+    { x: 35.5, y: 35.5, size: 16.5 }, // 6 - baja izq
+    { x: 50.0, y: 40.5, size: 17.0 }, // 7 - baja centro
+    { x: 65.5, y: 36.0, size: 16.5 }  // 8 - baja der
   ];
 
+  const TOTAL_ROSES = roseSpots.length;
+  let bouquetName = "Ramo 1";
+  let messages = Array(TOTAL_ROSES).fill("");
   const readSet = new Set();
-  const rosesLayer = document.getElementById("roses-layer");
-  const tagTextEl = document.getElementById("bouquet-tag-text");
-  const tagRectEl = document.getElementById("bouquet-tag-rect");
-  const svgNS = "http://www.w3.org/2000/svg";
 
-  function createEl(tag, attrs) {
-    const el = document.createElementNS(svgNS, tag);
-    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-    return el;
-  }
+  const wrapperEl = document.getElementById("bouquet-wrapper");
+  const overlayEl = document.getElementById("roses-overlay");
+  const labelEl = document.getElementById("bouquet-label");
+  const counterEl = document.getElementById("counter");
+  const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modal-title");
+  const modalText = document.getElementById("modal-text");
+  const modalIcon = document.getElementById("modal-icon");
+  const closeBtn = document.getElementById("close-btn");
+
+  wrapperEl.style.setProperty("--bouquet-url", `url("${encodeURI(RED_BOUQUET_SRC)}")`);
 
   function parseMessagesTxt(rawText) {
     const normalized = rawText.replace(/\r\n/g, "\n");
-
     const nameMatch = normalized.match(/(?:^|\n)\s*ramo\s*1\s*:\s*([^\n]+)/i);
-    if (nameMatch && nameMatch[1].trim()) {
-      bouquetName = nameMatch[1].trim();
-    }
+    if (nameMatch && nameMatch[1].trim()) bouquetName = nameMatch[1].trim();
 
     const parsed = Array(TOTAL_ROSES).fill("");
-    const regex = /(?:^|\n)\s*(1[0-2]|[1-9])\)\s*([\s\S]*?)(?=(?:\n\s*(?:1[0-2]|[1-9])\)\s*|$))/g;
+    const regex = /(?:^|\n)\s*([1-8])\)\s*([\s\S]*?)(?=(?:\n\s*[1-8]\)\s*|$))/g;
     let match;
     while ((match = regex.exec(normalized)) !== null) {
       const idx = Number(match[1]) - 1;
-      if (idx >= 0 && idx < TOTAL_ROSES) {
-        parsed[idx] = match[2].trim();
-      }
+      if (idx >= 0 && idx < TOTAL_ROSES) parsed[idx] = match[2].trim();
     }
     return parsed;
   }
@@ -389,24 +323,10 @@
     }
   }
 
-  function updateBouquetLabel() {
-    tagTextEl.textContent = bouquetName;
-    const approxWidth = Math.max(96, Math.min(230, bouquetName.length * 7.6 + 28));
-    tagRectEl.setAttribute("x", (-approxWidth / 2).toFixed(1));
-    tagRectEl.setAttribute("width", approxWidth.toFixed(1));
-  }
-
-  const modal = document.getElementById("modal");
-  const modalTitle = document.getElementById("modal-title");
-  const modalText = document.getElementById("modal-text");
-  const modalIcon = document.getElementById("modal-icon");
-  const closeBtn = document.getElementById("close-btn");
-  const counterEl = document.getElementById("counter");
-
-  function handleRoseSelect(idx, roseGroup) {
+  function handleRoseSelect(idx, btnEl) {
     if (!readSet.has(idx)) {
       readSet.add(idx);
-      roseGroup.classList.add("read");
+      btnEl.classList.add("read");
       counterEl.textContent = `Rosas marcadas: ${readSet.size} / ${TOTAL_ROSES}`;
     }
 
@@ -431,75 +351,37 @@
     if (e.key === "Escape") closeModal();
   });
 
-  function renderRoses() {
-    rosesLayer.innerHTML = "";
-    roseConfig.forEach((cfg, idx) => {
-      const g = createEl("g", {
-        class: "rose-btn",
-        role: "button",
-        tabindex: "0",
-        "aria-label": `Seleccionar rosa ${idx + 1}`,
-        style: `--x: ${cfg.x}px; --y: ${cfg.y}px; --r: ${cfg.r}deg; --s: ${cfg.s}; animation-delay: ${(idx * 0.25).toFixed(2)}s;`
-      });
+  function renderHotspots() {
+    overlayEl.innerHTML = "";
+    const rect = wrapperEl.getBoundingClientRect();
+    const w = rect.width || 360;
+    const h = rect.height || 360;
 
-      // Hitbox amplio
-      g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 30, fill: "transparent", "pointer-events": "all" }));
+    roseSpots.forEach((spot, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "rose-hotspot";
+      btn.setAttribute("aria-label", `Seleccionar rosa ${idx + 1}`);
+      btn.style.left = `${spot.x}%`;
+      btn.style.top = `${spot.y}%`;
+      btn.style.width = `${spot.size}%`;
+      btn.style.height = `${spot.size}%`;
 
-      // Pétalos exteriores con contorno ilustrado
-      const outerPetals = [
-        "M-24,4 C-30,-14 -14,-28 2,-24 C-6,-10 -8,8 -18,16 Z",
-        "M24,4 C30,-14 14,-28 -2,-24 C6,-10 8,8 18,16 Z",
-        "M-22,8 C-20,25 0,30 18,22 C8,14 -8,14 -22,8 Z"
-      ];
-      outerPetals.forEach((d, i) => {
-        g.appendChild(createEl("path", {
-          d,
-          fill: i === 2 ? cfg.d : cfg.m,
-          stroke: "#231117",
-          "stroke-width": "2.1",
-          "stroke-linejoin": "round",
-          class: `r-stroke ${i === 2 ? "r-dark" : "r-mid"}`
-        }));
-      });
+      const spotW = (spot.size / 100) * w;
+      const spotH = (spot.size / 100) * h;
+      const bgX = -((spot.x / 100) * w - spotW / 2);
+      const bgY = -((spot.y / 100) * h - spotH / 2);
 
-      // Cuerpo principal de la rosa
-      g.appendChild(createEl("ellipse", {
-        cx: 0, cy: 0, rx: 22, ry: 19,
-        fill: cfg.l, stroke: "#231117", "stroke-width": "2.1",
-        class: "r-light r-stroke"
-      }));
+      const whiteLayer = document.createElement("span");
+      whiteLayer.className = "white-rose-layer";
+      whiteLayer.style.setProperty("--bg-w", `${w}px`);
+      whiteLayer.style.setProperty("--bg-h", `${h}px`);
+      whiteLayer.style.setProperty("--bg-x", `${bgX}px`);
+      whiteLayer.style.setProperty("--bg-y", `${bgY}px`);
 
-      // Espiral interna y brillos
-      g.appendChild(createEl("path", {
-        d: "M-13,-2 C-13,-13 11,-14 13,-2 C15,9 -5,15 -10,6 C-13,0 -1,-8 6,-2 C9,2 1,8 -3,3",
-        fill: "none",
-        stroke: "#231117",
-        "stroke-width": "2.1",
-        "stroke-linecap": "round",
-        class: "r-stroke"
-      }));
-
-      g.appendChild(createEl("ellipse", {
-        cx: -8, cy: -10, rx: 6, ry: 3.5,
-        transform: "rotate(-22 -8 -10)",
-        fill: cfg.h, opacity: "0.75",
-        class: "r-highlight"
-      }));
-
-      const activate = (e) => {
-        e.stopPropagation();
-        handleRoseSelect(idx, g);
-      };
-
-      g.addEventListener("click", activate);
-      g.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          activate(e);
-        }
-      });
-
-      rosesLayer.appendChild(g);
+      btn.appendChild(whiteLayer);
+      btn.addEventListener("click", () => handleRoseSelect(idx, btn));
+      overlayEl.appendChild(btn);
     });
   }
 
@@ -518,10 +400,18 @@
 
   async function init() {
     await loadMessagesFromTxt();
-    updateBouquetLabel();
-    renderRoses();
+    labelEl.textContent = bouquetName;
+    renderHotspots();
     counterEl.textContent = `Rosas marcadas: 0 / ${TOTAL_ROSES}`;
   }
+
+  window.addEventListener("resize", () => {
+    renderHotspots();
+    readSet.forEach((idx) => {
+      const btn = overlayEl.children[idx];
+      if (btn) btn.classList.add("read");
+    });
+  });
 
   init();
 </script>
