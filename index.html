@@ -216,6 +216,7 @@
     margin-bottom: 22px;
     word-wrap: break-word;
     overflow-wrap: anywhere;
+    white-space: pre-line;
   }
 
   .close-btn {
@@ -323,8 +324,8 @@
   </div>
 
 <script>
-  // Tus 6 mensajes
-  const messages = [
+  // Mensajes de respaldo por si falla la lectura de mensajes.txt
+  let messages = [
     "te quiero mucho",
     "texto de prueba mensaje 2 un poco mas largo",
     "prueba de mensaje 3 para que sirva de prueba",
@@ -355,53 +356,31 @@
     return el;
   }
 
-  // Dibujar las 6 rosas en SVG
-  rosePositions.forEach((pos, idx) => {
-    const g = createEl("g", {
-      class: "rose-btn",
-      transform: `translate(${pos.x}, ${pos.y}) scale(${pos.scale})`,
-      "data-index": idx
-    });
+  // Parsea bloques del tipo "1) texto..." (soporta multilínea hasta el siguiente "N)")
+  function parseMessagesTxt(rawText) {
+    const normalized = rawText.replace(/\r\n/g, "\n");
+    const parsed = Array(rosePositions.length).fill("");
+    const regex = /(?:^|\n)\s*([1-6])\)\s*([\s\S]*?)(?=(?:\n\s*[1-6]\)\s*|$))/g;
 
-    // Área táctil invisible más grande para que sea fácil tocar en el celular
-    g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 34, fill: "transparent" }));
+    let match;
+    while ((match = regex.exec(normalized)) !== null) {
+      const idx = Number(match[1]) - 1;
+      parsed[idx] = match[2].trim();
+    }
 
-    // Pétalos exteriores
-    g.appendChild(createEl("circle", { cx: -12, cy: -8, r: 16, fill: pos.c2 }));
-    g.appendChild(createEl("circle", { cx: 12,  cy: -8, r: 16, fill: pos.c2 }));
-    g.appendChild(createEl("circle", { cx: -14, cy: 10, r: 15, fill: pos.c3 }));
-    g.appendChild(createEl("circle", { cx: 14,  cy: 10, r: 15, fill: pos.c3 }));
-    g.appendChild(createEl("circle", { cx: 0,   cy: 14, r: 16, fill: pos.c2 }));
-    g.appendChild(createEl("circle", { cx: 0,   cy: -14, r: 15, fill: pos.c1 }));
+    return parsed.map((msg, i) => msg || messages[i]);
+  }
 
-    // Pétalos internos en espiral
-    g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 19, fill: pos.c1 }));
-    g.appendChild(createEl("path", {
-      d: "M-12,-4 C-12,-14 10,-14 12,-2 C14,10 -6,16 -10,6 C-13,-2 2,-10 7,-2 C10,4 0,9 -4,4 C-6,1 0,-3 2,0",
-      fill: "none",
-      stroke: pos.c3,
-      "stroke-width": "2.6",
-      "stroke-linecap": "round"
-    }));
-
-    // Pequeño número sutil en cada rosa
-    const badge = createEl("circle", { cx: 0, cy: 0, r: 9.5, fill: "rgba(255,255,255,0.88)" });
-    const numText = createEl("text", {
-      x: 0,
-      y: 3.5,
-      "text-anchor": "middle",
-      "font-size": "10",
-      "font-weight": "700",
-      fill: pos.c3
-    });
-    numText.textContent = idx + 1;
-
-    g.appendChild(badge);
-    g.appendChild(numText);
-
-    g.addEventListener("click", () => openMessage(idx, g, badge, numText));
-    rosesLayer.appendChild(g);
-  });
+  async function loadMessagesFromTxt() {
+    try {
+      const res = await fetch("./mensajes.txt", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      messages = parseMessagesTxt(text);
+    } catch (err) {
+      console.warn("No se pudo cargar mensajes.txt, usando respaldo:", err);
+    }
+  }
 
   // Modal logic
   const modal = document.getElementById("modal");
@@ -417,7 +396,6 @@
     modalIcon.textContent = idx === messages.length - 1 ? "💖" : "🌹";
     modal.classList.add("active");
 
-    // Marcar como leída
     if (!readSet.has(idx)) {
       readSet.add(idx);
       roseGroup.classList.add("read");
@@ -433,6 +411,52 @@
     if (e.target === modal) modal.classList.remove("active");
   });
 
+  // Dibujar las 6 rosas en SVG
+  function renderRoses() {
+    rosesLayer.innerHTML = "";
+    rosePositions.forEach((pos, idx) => {
+      const g = createEl("g", {
+        class: "rose-btn",
+        transform: `translate(${pos.x}, ${pos.y}) scale(${pos.scale})`,
+        "data-index": idx
+      });
+
+      g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 34, fill: "transparent" }));
+      g.appendChild(createEl("circle", { cx: -12, cy: -8, r: 16, fill: pos.c2 }));
+      g.appendChild(createEl("circle", { cx: 12,  cy: -8, r: 16, fill: pos.c2 }));
+      g.appendChild(createEl("circle", { cx: -14, cy: 10, r: 15, fill: pos.c3 }));
+      g.appendChild(createEl("circle", { cx: 14,  cy: 10, r: 15, fill: pos.c3 }));
+      g.appendChild(createEl("circle", { cx: 0,   cy: 14, r: 16, fill: pos.c2 }));
+      g.appendChild(createEl("circle", { cx: 0,   cy: -14, r: 15, fill: pos.c1 }));
+
+      g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 19, fill: pos.c1 }));
+      g.appendChild(createEl("path", {
+        d: "M-12,-4 C-12,-14 10,-14 12,-2 C14,10 -6,16 -10,6 C-13,-2 2,-10 7,-2 C10,4 0,9 -4,4 C-6,1 0,-3 2,0",
+        fill: "none",
+        stroke: pos.c3,
+        "stroke-width": "2.6",
+        "stroke-linecap": "round"
+      }));
+
+      const badge = createEl("circle", { cx: 0, cy: 0, r: 9.5, fill: "rgba(255,255,255,0.88)" });
+      const numText = createEl("text", {
+        x: 0,
+        y: 3.5,
+        "text-anchor": "middle",
+        "font-size": "10",
+        "font-weight": "700",
+        fill: pos.c3
+      });
+      numText.textContent = idx + 1;
+
+      g.appendChild(badge);
+      g.appendChild(numText);
+
+      g.addEventListener("click", () => openMessage(idx, g, badge, numText));
+      rosesLayer.appendChild(g);
+    });
+  }
+
   // Generar partículas flotantes en el fondo
   const particlesContainer = document.getElementById("particles");
   const symbols = ["🌸", "💖", "✨", "💕", "🌷"];
@@ -446,6 +470,14 @@
     p.style.animationDelay = (Math.random() * 8) + "s";
     particlesContainer.appendChild(p);
   }
+
+  async function init() {
+    await loadMessagesFromTxt();
+    renderRoses();
+    counterEl.textContent = `Mensajes leídos: 0 / ${messages.length}`;
+  }
+
+  init();
 </script>
 </body>
 </html>
