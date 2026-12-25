@@ -26,7 +26,6 @@
     padding: 16px;
   }
 
-  /* Partículas flotantes de fondo */
   .bg-particles {
     position: absolute;
     inset: 0;
@@ -44,16 +43,10 @@
   }
 
   @keyframes floatUp {
-    0% {
-      transform: translateY(0) rotate(0deg) scale(0.8);
-      opacity: 0;
-    }
+    0% { transform: translateY(0) rotate(0deg) scale(0.8); opacity: 0; }
     15% { opacity: 0.55; }
     85% { opacity: 0.55; }
-    100% {
-      transform: translateY(-110vh) rotate(360deg) scale(1.2);
-      opacity: 0;
-    }
+    100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
   }
 
   .container {
@@ -83,7 +76,6 @@
     opacity: 0.9;
   }
 
-  /* Contenedor del ramo */
   .bouquet-wrapper {
     width: 100%;
     max-width: 340px;
@@ -105,18 +97,23 @@
     filter: drop-shadow(0 12px 18px rgba(136, 14, 79, 0.18));
   }
 
-  /* Interacción de cada rosa */
+  /* Posición fija vía CSS variables + hover estable en PC */
   .rose-btn {
     cursor: pointer;
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+    transform: translate(var(--x), var(--y)) scale(var(--s));
+    transition: transform 0.2s ease, filter 0.2s ease;
     animation: pulseGlow 3s ease-in-out infinite;
+    outline: none;
   }
 
-  .rose-btn:hover, .rose-btn:active {
-    transform: scale(1.18);
-    filter: brightness(1.12) drop-shadow(0 0 10px rgba(233, 30, 99, 0.65));
+  .rose-btn:hover,
+  .rose-btn:focus-visible {
+    transform: translate(var(--x), var(--y)) scale(calc(var(--s) * 1.12));
+    filter: brightness(1.08) drop-shadow(0 0 10px rgba(233, 30, 99, 0.65));
+  }
+
+  .rose-btn:active {
+    transform: translate(var(--x), var(--y)) scale(calc(var(--s) * 1.04));
   }
 
   .rose-btn.read {
@@ -126,15 +123,8 @@
 
   @keyframes pulseGlow {
     0%, 100% { filter: drop-shadow(0 0 2px rgba(233, 30, 99, 0.2)); }
-    50% { filter: drop-shadow(0 0 9px rgba(233, 30, 99, 0.55)); }
+    50% { filter: drop-shadow(0 0 8px rgba(233, 30, 99, 0.5)); }
   }
-
-  /* Desfase suave en el brillo de cada rosa */
-  .rose-btn:nth-child(2) { animation-delay: 0.4s; }
-  .rose-btn:nth-child(3) { animation-delay: 0.9s; }
-  .rose-btn:nth-child(4) { animation-delay: 1.4s; }
-  .rose-btn:nth-child(5) { animation-delay: 1.9s; }
-  .rose-btn:nth-child(6) { animation-delay: 2.3s; }
 
   .counter {
     margin-top: 10px;
@@ -147,7 +137,6 @@
     box-shadow: 0 2px 8px rgba(136, 14, 79, 0.1);
   }
 
-  /* Modal del mensaje */
   .modal-overlay {
     position: fixed;
     inset: 0;
@@ -158,10 +147,10 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    z-index: 10;
+    z-index: 50;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.3s ease;
+    transition: opacity 0.25s ease;
   }
 
   .modal-overlay.active {
@@ -178,8 +167,8 @@
     text-align: center;
     box-shadow: 0 20px 45px rgba(136, 14, 79, 0.28);
     border: 2px solid #fce4ec;
-    transform: scale(0.8) translateY(20px);
-    transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform: scale(0.85) translateY(16px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     position: relative;
   }
 
@@ -187,37 +176,9 @@
     transform: scale(1) translateY(0);
   }
 
-  .modal-icon {
-    font-size: 2.4rem;
-    margin-bottom: 10px;
-    display: inline-block;
-    animation: popHeart 0.6s ease;
-  }
-
-  @keyframes popHeart {
-    0% { transform: scale(0.5); }
-    60% { transform: scale(1.25); }
-    100% { transform: scale(1); }
-  }
-
-  .modal-title {
-    color: #c2185b;
-    font-size: 0.9rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    margin-bottom: 12px;
-  }
-
-  .modal-text {
-    color: #4a2333;
-    font-size: 1.12rem;
-    line-height: 1.5;
-    margin-bottom: 22px;
-    word-wrap: break-word;
-    overflow-wrap: anywhere;
-    white-space: pre-line;
-  }
+  .modal-icon { font-size: 2.4rem; margin-bottom: 10px; display: inline-block; }
+  .modal-title { color: #c2185b; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 12px; }
+  .modal-text { color: #4a2333; font-size: 1.12rem; line-height: 1.5; margin-bottom: 22px; word-wrap: break-word; overflow-wrap: anywhere; white-space: pre-line; }
 
   .close-btn {
     background: linear-gradient(135deg, #e91e63, #ad1457);
@@ -229,17 +190,11 @@
     font-weight: 600;
     cursor: pointer;
     box-shadow: 0 6px 14px rgba(233, 30, 99, 0.3);
-    transition: transform 0.15s ease;
-  }
-
-  .close-btn:active {
-    transform: scale(0.95);
   }
 </style>
 </head>
 <body>
 
-  <!-- Partículas de fondo -->
   <div class="bg-particles" id="particles"></div>
 
   <div class="container">
@@ -249,7 +204,6 @@
     <div class="bouquet-wrapper">
       <svg class="bouquet-svg" viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg">
         <defs>
-          <!-- Gradiente de papel del ramo -->
           <linearGradient id="paperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#fff8f0"/>
             <stop offset="100%" stop-color="#f3e0d2"/>
@@ -258,22 +212,18 @@
             <stop offset="0%" stop-color="#f7e6d8"/>
             <stop offset="100%" stop-color="#e5cbb8"/>
           </linearGradient>
-          <!-- Gradiente de tallos y hojas -->
           <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#4caf50"/>
             <stop offset="100%" stop-color="#1b5e20"/>
           </linearGradient>
-          <!-- Gradiente de moño -->
           <linearGradient id="ribbonGrad" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stop-color="#f06292"/>
             <stop offset="100%" stop-color="#ad1457"/>
           </linearGradient>
         </defs>
 
-        <!-- Papel trasero del ramo -->
         <path d="M55,165 L150,355 L245,165 Q150,110 55,165 Z" fill="url(#paperInner)" stroke="#d9bc9f" stroke-width="2"/>
 
-        <!-- Tallos -->
         <g stroke="#2e7d32" stroke-width="6" stroke-linecap="round" fill="none">
           <path d="M150,335 Q125,220 92,145"/>
           <path d="M150,335 Q145,205 150,112"/>
@@ -283,7 +233,6 @@
           <path d="M150,335 Q190,235 228,190"/>
         </g>
 
-        <!-- Hojas verdes -->
         <g fill="url(#leafGrad)">
           <path d="M110,205 Q75,180 65,215 Q95,225 110,205 Z"/>
           <path d="M190,205 Q225,180 235,215 Q205,225 190,205 Z"/>
@@ -293,11 +242,9 @@
           <path d="M210,170 Q252,145 250,178 Q228,188 210,170 Z"/>
         </g>
 
-        <!-- Papel envoltorio delantero -->
         <path d="M62,215 L145,355 L155,355 L238,215 Q195,235 150,248 Q105,235 62,215 Z" fill="url(#paperGrad)" stroke="#d9bc9f" stroke-width="2"/>
         <path d="M62,215 Q105,248 150,260 Q195,248 238,215 L150,355 Z" fill="none" stroke="#e2cab3" stroke-width="1.5"/>
 
-        <!-- Cinta y moño -->
         <path d="M122,292 Q150,305 178,292 L173,310 Q150,322 127,310 Z" fill="url(#ribbonGrad)"/>
         <path d="M150,302 C115,270 100,315 145,308 Z" fill="url(#ribbonGrad)"/>
         <path d="M150,302 C185,270 200,315 155,308 Z" fill="url(#ribbonGrad)"/>
@@ -305,7 +252,6 @@
         <path d="M154,306 L172,348 L162,342 L150,310 Z" fill="#c2185b"/>
         <circle cx="150" cy="303" r="8" fill="#ad1457"/>
 
-        <!-- Las 6 Rosas Interactivas (se generan dinámicamente en este grupo) -->
         <g id="roses-layer"></g>
       </svg>
     </div>
@@ -313,18 +259,16 @@
     <div class="counter" id="counter">Mensajes leídos: 0 / 6</div>
   </div>
 
-  <!-- Ventana emergente para el mensaje -->
-  <div class="modal-overlay" id="modal">
+  <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-icon" id="modal-icon">🌹</div>
       <div class="modal-title" id="modal-title">Rosa #1</div>
       <p class="modal-text" id="modal-text"></p>
-      <button class="close-btn" id="close-btn">Cerrar</button>
+      <button class="close-btn" id="close-btn" type="button">Cerrar</button>
     </div>
   </div>
 
 <script>
-  // Mensajes de respaldo por si falla la lectura de mensajes.txt
   let messages = [
     "te quiero mucho",
     "texto de prueba mensaje 2 un poco mas largo",
@@ -334,14 +278,13 @@
     "este es el ultimo mensaje"
   ];
 
-  // Posiciones y tonos de cada una de las 6 rosas en el ramo
   const rosePositions = [
-    { x: 150, y: 105, scale: 1.05, c1: "#ff4d6d", c2: "#c9184a", c3: "#800f2f" }, // 1 - Arriba centro
-    { x: 96,  y: 138, scale: 0.98, c1: "#ff5c8a", c2: "#d81b60", c3: "#880e4f" }, // 2 - Arriba izquierda
-    { x: 204, y: 138, scale: 0.98, c1: "#ff4d6d", c2: "#c9184a", c3: "#800f2f" }, // 3 - Arriba derecha
-    { x: 76,  y: 192, scale: 0.95, c1: "#e91e63", c2: "#ad1457", c3: "#6a1b9a" }, // 4 - Abajo izquierda
-    { x: 150, y: 175, scale: 1.08, c1: "#ff758f", c2: "#e91e63", c3: "#9d0208" }, // 5 - Centro frente
-    { x: 224, y: 192, scale: 0.95, c1: "#ff5c8a", c2: "#c2185b", c3: "#7b1fa2" }  // 6 - Abajo derecha
+    { x: 150, y: 105, scale: 1.05, c1: "#ff4d6d", c2: "#c9184a", c3: "#800f2f" },
+    { x: 96,  y: 138, scale: 0.98, c1: "#ff5c8a", c2: "#d81b60", c3: "#880e4f" },
+    { x: 204, y: 138, scale: 0.98, c1: "#ff4d6d", c2: "#c9184a", c3: "#800f2f" },
+    { x: 76,  y: 192, scale: 0.95, c1: "#e91e63", c2: "#ad1457", c3: "#6a1b9a" },
+    { x: 150, y: 175, scale: 1.08, c1: "#ff758f", c2: "#e91e63", c3: "#9d0208" },
+    { x: 224, y: 192, scale: 0.95, c1: "#ff5c8a", c2: "#c2185b", c3: "#7b1fa2" }
   ];
 
   const readSet = new Set();
@@ -350,24 +293,19 @@
 
   function createEl(tag, attrs) {
     const el = document.createElementNS(svgNS, tag);
-    for (const [k, v] of Object.entries(attrs)) {
-      el.setAttribute(k, v);
-    }
+    for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
     return el;
   }
 
-  // Parsea bloques del tipo "1) texto..." (soporta multilínea hasta el siguiente "N)")
   function parseMessagesTxt(rawText) {
     const normalized = rawText.replace(/\r\n/g, "\n");
     const parsed = Array(rosePositions.length).fill("");
     const regex = /(?:^|\n)\s*([1-6])\)\s*([\s\S]*?)(?=(?:\n\s*[1-6]\)\s*|$))/g;
-
     let match;
     while ((match = regex.exec(normalized)) !== null) {
       const idx = Number(match[1]) - 1;
       parsed[idx] = match[2].trim();
     }
-
     return parsed.map((msg, i) => msg || messages[i]);
   }
 
@@ -382,7 +320,6 @@
     }
   }
 
-  // Modal logic
   const modal = document.getElementById("modal");
   const modalTitle = document.getElementById("modal-title");
   const modalText = document.getElementById("modal-text");
@@ -406,29 +343,36 @@
     }
   }
 
-  closeBtn.addEventListener("click", () => modal.classList.remove("active"));
+  function closeModal() {
+    modal.classList.remove("active");
+  }
+
+  closeBtn.addEventListener("click", closeModal);
   modal.addEventListener("click", (e) => {
-    if (e.target === modal) modal.classList.remove("active");
+    if (e.target === modal) closeModal();
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeModal();
   });
 
-  // Dibujar las 6 rosas en SVG
   function renderRoses() {
     rosesLayer.innerHTML = "";
     rosePositions.forEach((pos, idx) => {
       const g = createEl("g", {
         class: "rose-btn",
-        transform: `translate(${pos.x}, ${pos.y}) scale(${pos.scale})`,
-        "data-index": idx
+        role: "button",
+        tabindex: "0",
+        "aria-label": `Abrir mensaje de la rosa ${idx + 1}`,
+        style: `--x: ${pos.x}px; --y: ${pos.y}px; --s: ${pos.scale}; animation-delay: ${idx * 0.45}s;`
       });
 
-      g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 34, fill: "transparent" }));
+      g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 34, fill: "transparent", "pointer-events": "all" }));
       g.appendChild(createEl("circle", { cx: -12, cy: -8, r: 16, fill: pos.c2 }));
       g.appendChild(createEl("circle", { cx: 12,  cy: -8, r: 16, fill: pos.c2 }));
       g.appendChild(createEl("circle", { cx: -14, cy: 10, r: 15, fill: pos.c3 }));
       g.appendChild(createEl("circle", { cx: 14,  cy: 10, r: 15, fill: pos.c3 }));
       g.appendChild(createEl("circle", { cx: 0,   cy: 14, r: 16, fill: pos.c2 }));
       g.appendChild(createEl("circle", { cx: 0,   cy: -14, r: 15, fill: pos.c1 }));
-
       g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 19, fill: pos.c1 }));
       g.appendChild(createEl("path", {
         d: "M-12,-4 C-12,-14 10,-14 12,-2 C14,10 -6,16 -10,6 C-13,-2 2,-10 7,-2 C10,4 0,9 -4,4 C-6,1 0,-3 2,0",
@@ -440,24 +384,30 @@
 
       const badge = createEl("circle", { cx: 0, cy: 0, r: 9.5, fill: "rgba(255,255,255,0.88)" });
       const numText = createEl("text", {
-        x: 0,
-        y: 3.5,
-        "text-anchor": "middle",
-        "font-size": "10",
-        "font-weight": "700",
-        fill: pos.c3
+        x: 0, y: 3.5, "text-anchor": "middle", "font-size": "10", "font-weight": "700", fill: pos.c3
       });
       numText.textContent = idx + 1;
 
       g.appendChild(badge);
       g.appendChild(numText);
 
-      g.addEventListener("click", () => openMessage(idx, g, badge, numText));
+      const handleActivate = (e) => {
+        e.stopPropagation();
+        openMessage(idx, g, badge, numText);
+      };
+
+      g.addEventListener("click", handleActivate);
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleActivate(e);
+        }
+      });
+
       rosesLayer.appendChild(g);
     });
   }
 
-  // Generar partículas flotantes en el fondo
   const particlesContainer = document.getElementById("particles");
   const symbols = ["🌸", "💖", "✨", "💕", "🌷"];
   for (let i = 0; i < 16; i++) {
