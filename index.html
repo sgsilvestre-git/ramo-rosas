@@ -97,7 +97,6 @@
     filter: drop-shadow(0 12px 18px rgba(136, 14, 79, 0.18));
   }
 
-  /* Posición fija vía CSS variables + hover estable en PC */
   .rose-btn {
     cursor: pointer;
     transform: translate(var(--x), var(--y)) scale(var(--s));
@@ -116,14 +115,31 @@
     transform: translate(var(--x), var(--y)) scale(calc(var(--s) * 1.04));
   }
 
+  /* Rosa blanca al ser abierta */
   .rose-btn.read {
     animation: none;
-    filter: saturate(0.88) drop-shadow(0 0 4px rgba(255, 255, 255, 0.9));
+    filter: drop-shadow(0 0 7px rgba(255, 255, 255, 0.95));
   }
+
+  .rose-btn.read .petal-light { fill: #ffffff; }
+  .rose-btn.read .petal-mid   { fill: #f5f2f4; }
+  .rose-btn.read .petal-dark  { fill: #dfd5dc; }
+  .rose-btn.read .petal-line  { stroke: #b8a5b2; }
+  .rose-btn.read .badge-circle { fill: #fff8fb; stroke: #d8c6d2; stroke-width: 1.2; }
+  .rose-btn.read .badge-text   { fill: #880e4f; }
 
   @keyframes pulseGlow {
     0%, 100% { filter: drop-shadow(0 0 2px rgba(233, 30, 99, 0.2)); }
     50% { filter: drop-shadow(0 0 8px rgba(233, 30, 99, 0.5)); }
+  }
+
+  .wrapper-label {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    fill: #7b4b3a;
+    letter-spacing: 0.4px;
+    text-anchor: middle;
   }
 
   .counter {
@@ -220,6 +236,7 @@
             <stop offset="0%" stop-color="#f06292"/>
             <stop offset="100%" stop-color="#ad1457"/>
           </linearGradient>
+          <path id="packageTextPath" d="M 88 242 Q 150 270 212 242" fill="none"/>
         </defs>
 
         <path d="M55,165 L150,355 L245,165 Q150,110 55,165 Z" fill="url(#paperInner)" stroke="#d9bc9f" stroke-width="2"/>
@@ -245,6 +262,11 @@
         <path d="M62,215 L145,355 L155,355 L238,215 Q195,235 150,248 Q105,235 62,215 Z" fill="url(#paperGrad)" stroke="#d9bc9f" stroke-width="2"/>
         <path d="M62,215 Q105,248 150,260 Q195,248 238,215 L150,355 Z" fill="none" stroke="#e2cab3" stroke-width="1.5"/>
 
+        <!-- Nombre del ramo en el envoltorio -->
+        <text class="wrapper-label">
+          <textPath href="#packageTextPath" startOffset="50%" id="bouquet-name-path">Ramo 1</textPath>
+        </text>
+
         <path d="M122,292 Q150,305 178,292 L173,310 Q150,322 127,310 Z" fill="url(#ribbonGrad)"/>
         <path d="M150,302 C115,270 100,315 145,308 Z" fill="url(#ribbonGrad)"/>
         <path d="M150,302 C185,270 200,315 155,308 Z" fill="url(#ribbonGrad)"/>
@@ -269,6 +291,8 @@
   </div>
 
 <script>
+  let bouquetName = "Ramo 1";
+
   let messages = [
     "te quiero mucho",
     "texto de prueba mensaje 2 un poco mas largo",
@@ -289,6 +313,7 @@
 
   const readSet = new Set();
   const rosesLayer = document.getElementById("roses-layer");
+  const bouquetNamePath = document.getElementById("bouquet-name-path");
   const svgNS = "http://www.w3.org/2000/svg";
 
   function createEl(tag, attrs) {
@@ -299,6 +324,12 @@
 
   function parseMessagesTxt(rawText) {
     const normalized = rawText.replace(/\r\n/g, "\n");
+
+    const nameMatch = normalized.match(/(?:^|\n)\s*ramo\s*1\s*:\s*([^\n]+)/i);
+    if (nameMatch && nameMatch[1].trim()) {
+      bouquetName = nameMatch[1].trim();
+    }
+
     const parsed = Array(rosePositions.length).fill("");
     const regex = /(?:^|\n)\s*([1-6])\)\s*([\s\S]*?)(?=(?:\n\s*[1-6]\)\s*|$))/g;
     let match;
@@ -327,7 +358,7 @@
   const closeBtn = document.getElementById("close-btn");
   const counterEl = document.getElementById("counter");
 
-  function openMessage(idx, roseGroup, badge, numText) {
+  function openMessage(idx, roseGroup) {
     modalTitle.textContent = `Rosa #${idx + 1}`;
     modalText.textContent = messages[idx];
     modalIcon.textContent = idx === messages.length - 1 ? "💖" : "🌹";
@@ -336,9 +367,6 @@
     if (!readSet.has(idx)) {
       readSet.add(idx);
       roseGroup.classList.add("read");
-      badge.setAttribute("fill", "#4caf50");
-      numText.setAttribute("fill", "#ffffff");
-      numText.textContent = "✓";
       counterEl.textContent = `Mensajes leídos: ${readSet.size} / ${messages.length}`;
     }
   }
@@ -367,24 +395,25 @@
       });
 
       g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 34, fill: "transparent", "pointer-events": "all" }));
-      g.appendChild(createEl("circle", { cx: -12, cy: -8, r: 16, fill: pos.c2 }));
-      g.appendChild(createEl("circle", { cx: 12,  cy: -8, r: 16, fill: pos.c2 }));
-      g.appendChild(createEl("circle", { cx: -14, cy: 10, r: 15, fill: pos.c3 }));
-      g.appendChild(createEl("circle", { cx: 14,  cy: 10, r: 15, fill: pos.c3 }));
-      g.appendChild(createEl("circle", { cx: 0,   cy: 14, r: 16, fill: pos.c2 }));
-      g.appendChild(createEl("circle", { cx: 0,   cy: -14, r: 15, fill: pos.c1 }));
-      g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 19, fill: pos.c1 }));
+      g.appendChild(createEl("circle", { cx: -12, cy: -8, r: 16, fill: pos.c2, class: "petal-mid" }));
+      g.appendChild(createEl("circle", { cx: 12,  cy: -8, r: 16, fill: pos.c2, class: "petal-mid" }));
+      g.appendChild(createEl("circle", { cx: -14, cy: 10, r: 15, fill: pos.c3, class: "petal-dark" }));
+      g.appendChild(createEl("circle", { cx: 14,  cy: 10, r: 15, fill: pos.c3, class: "petal-dark" }));
+      g.appendChild(createEl("circle", { cx: 0,   cy: 14, r: 16, fill: pos.c2, class: "petal-mid" }));
+      g.appendChild(createEl("circle", { cx: 0,   cy: -14, r: 15, fill: pos.c1, class: "petal-light" }));
+      g.appendChild(createEl("circle", { cx: 0, cy: 0, r: 19, fill: pos.c1, class: "petal-light" }));
       g.appendChild(createEl("path", {
         d: "M-12,-4 C-12,-14 10,-14 12,-2 C14,10 -6,16 -10,6 C-13,-2 2,-10 7,-2 C10,4 0,9 -4,4 C-6,1 0,-3 2,0",
         fill: "none",
         stroke: pos.c3,
         "stroke-width": "2.6",
-        "stroke-linecap": "round"
+        "stroke-linecap": "round",
+        class: "petal-line"
       }));
 
-      const badge = createEl("circle", { cx: 0, cy: 0, r: 9.5, fill: "rgba(255,255,255,0.88)" });
+      const badge = createEl("circle", { cx: 0, cy: 0, r: 9.5, fill: "rgba(255,255,255,0.88)", class: "badge-circle" });
       const numText = createEl("text", {
-        x: 0, y: 3.5, "text-anchor": "middle", "font-size": "10", "font-weight": "700", fill: pos.c3
+        x: 0, y: 3.5, "text-anchor": "middle", "font-size": "10", "font-weight": "700", fill: pos.c3, class: "badge-text"
       });
       numText.textContent = idx + 1;
 
@@ -393,7 +422,7 @@
 
       const handleActivate = (e) => {
         e.stopPropagation();
-        openMessage(idx, g, badge, numText);
+        openMessage(idx, g);
       };
 
       g.addEventListener("click", handleActivate);
@@ -423,6 +452,7 @@
 
   async function init() {
     await loadMessagesFromTxt();
+    bouquetNamePath.textContent = bouquetName;
     renderRoses();
     counterEl.textContent = `Mensajes leídos: 0 / ${messages.length}`;
   }
