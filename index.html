@@ -103,6 +103,21 @@
     background: transparent;
   }
 
+  .white-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: url(#read-roses-clip);
+    transition: opacity 0.35s ease;
+  }
+
+  .clip-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+
   .roses-overlay {
     position: absolute;
     inset: 0;
@@ -117,7 +132,6 @@
     border: none;
     cursor: pointer;
     outline: none;
-    overflow: hidden;
     transition: transform 0.2s ease;
   }
 
@@ -126,26 +140,6 @@
     transform: translate(-50%, -50%) scale(1.07);
   }
 
-  /* Muestra solo el sector de la rosa desde la segunda imagen en blanco */
-  .rose-hotspot .white-rose-layer {
-    position: absolute;
-    inset: 0;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.35s ease;
-    background-image: var(--white-bouquet-url);
-    background-repeat: no-repeat;
-    background-size: var(--bg-scale);
-    background-position: var(--bg-pos-x) var(--bg-pos-y);
-    -webkit-mask-image: radial-gradient(circle, #000 62%, rgba(0,0,0,0.45) 78%, transparent 94%);
-    mask-image: radial-gradient(circle, #000 62%, rgba(0,0,0,0.45) 78%, transparent 94%);
-  }
-
-  .rose-hotspot.read .white-rose-layer {
-    opacity: 1;
-  }
-
-  /* Nombre del ramo sin recuadro, centrado y más arriba sobre el papel kraft */
   .bouquet-label {
     position: absolute;
     left: 50%;
@@ -235,6 +229,20 @@
         src="./ramo-rosas.png"
         alt="Ramo de rosas"
       >
+      <img
+        id="bouquet-white-img"
+        class="bouquet-img white-overlay"
+        src="./ramo-rosas-blancas.png"
+        alt=""
+        aria-hidden="true"
+      >
+
+      <svg class="clip-defs" aria-hidden="true">
+        <defs>
+          <clipPath id="read-roses-clip" clipPathUnits="objectBoundingBox"></clipPath>
+        </defs>
+      </svg>
+
       <div class="roses-overlay" id="roses-overlay"></div>
       <div class="bouquet-label" id="bouquet-label">Ramo 1</div>
     </div>
@@ -274,13 +282,26 @@ ramo 1: Ramo 1
     { x: 65.5, y: 36.0, size: 16.5 }
   ];
 
+  // Polígonos aproximados en escala 0 a 1 (objectBoundingBox)
+  const rosePolys = [
+    "0.36,0.13 0.43,0.11 0.46,0.18 0.44,0.24 0.38,0.22",
+    "0.47,0.11 0.55,0.10 0.60,0.16 0.57,0.22 0.48,0.21",
+    "0.28,0.19 0.36,0.16 0.43,0.22 0.41,0.29 0.31,0.30 0.27,0.25",
+    "0.42,0.22 0.52,0.20 0.60,0.25 0.58,0.33 0.49,0.35 0.42,0.30",
+    "0.60,0.18 0.68,0.16 0.74,0.22 0.73,0.29 0.64,0.30 0.59,0.24",
+    "0.26,0.30 0.34,0.26 0.43,0.31 0.42,0.40 0.33,0.43 0.26,0.37",
+    "0.41,0.34 0.50,0.32 0.59,0.37 0.57,0.46 0.48,0.49 0.40,0.44",
+    "0.58,0.29 0.66,0.27 0.74,0.33 0.73,0.41 0.64,0.44 0.57,0.38"
+  ];
+
   const TOTAL_ROSES = roseSpots.length;
   let bouquetName = "Ramo 1";
   let messages = Array(TOTAL_ROSES).fill("");
   const readSet = new Set();
 
-  const wrapperEl = document.getElementById("bouquet-wrapper");
   const imgEl = document.getElementById("bouquet-img");
+  const whiteImgEl = document.getElementById("bouquet-white-img");
+  const clipPathEl = document.getElementById("read-roses-clip");
   const overlayEl = document.getElementById("roses-overlay");
   const labelEl = document.getElementById("bouquet-label");
   const modal = document.getElementById("modal");
@@ -289,7 +310,14 @@ ramo 1: Ramo 1
   const closeBtn = document.getElementById("close-btn");
 
   imgEl.src = RED_BOUQUET_SRC;
-  wrapperEl.style.setProperty("--white-bouquet-url", `url("${encodeURI(WHITE_BOUQUET_SRC)}")`);
+  whiteImgEl.src = WHITE_BOUQUET_SRC;
+
+  function updateWhiteClip() {
+    clipPathEl.innerHTML = [...readSet]
+      .filter((i) => rosePolys[i])
+      .map((i) => `<polygon points="${rosePolys[i]}"></polygon>`)
+      .join("");
+  }
 
   function parseMessagesTxt(rawText) {
     const normalized = rawText.replace(/\r\n/g, "\n");
@@ -327,6 +355,7 @@ ramo 1: Ramo 1
     if (!readSet.has(idx)) {
       readSet.add(idx);
       btnEl.classList.add("read");
+      updateWhiteClip();
     }
 
     const msg = (messages[idx] || "").trim();
@@ -362,18 +391,6 @@ ramo 1: Ramo 1
       btn.style.width = `${spot.size}%`;
       btn.style.height = `${spot.size}%`;
 
-      // En CSS background-size: (100/size)%, background-position alinea el centro del recorte
-      const scalePct = (100 / spot.size) * 100;
-      const posX = spot.x;
-      const posY = spot.y;
-
-      const whiteLayer = document.createElement("span");
-      whiteLayer.className = "white-rose-layer";
-      whiteLayer.style.setProperty("--bg-scale", `${scalePct}% auto`);
-      whiteLayer.style.setProperty("--bg-pos-x", `${posX}%`);
-      whiteLayer.style.setProperty("--bg-pos-y", `${posY}%`);
-
-      btn.appendChild(whiteLayer);
       if (readSet.has(idx)) btn.classList.add("read");
 
       btn.addEventListener("click", () => handleRoseSelect(idx, btn));
@@ -397,6 +414,7 @@ ramo 1: Ramo 1
   async function init() {
     await loadMessagesFromTxt();
     labelEl.textContent = bouquetName;
+    updateWhiteClip();
     renderHotspots();
   }
 
@@ -404,3 +422,7 @@ ramo 1: Ramo 1
 </script>
 </body>
 </html>
+```[cite: 1, 2, 3, 4]
+
+### Nota rápida sobre la compatibilidad en GitHub Pages
+* En Chrome, Edge y Android suele andar bien, pero en **Safari / iPhone** `clip-path: url(#...)` con `objectBoundingBox` a veces se comporta distinto si el `<svg>` está oculto con `width: 0; height: 0`. Si notás que en iPhone no cambia de color, probalo y avisame (te paso el ajuste en 2 líneas).
