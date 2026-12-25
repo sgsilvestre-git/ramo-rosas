@@ -1,7 +1,18 @@
-ramo 1:tkm
+ramo 1: tkm
 1) te quiero mucho
 2) texto de prueba mensaje 2 un poco mas largo
 3) prueba de mensaje 3 para que sirva de prueba
 4) jksdhfksdj hskdfjhsdfkj skjfdsdkjfhsdf  ksjfhksjdfhsd kjsdfhkjsfh s fkjshf ksjd fh
 5) este mensaje es un poco mas lindo
 6) este es el ultimo mensaje en txt
+
+
+ramo 2: otro
+1) otro te quiero mucho
+2) texto de prueba mensaje 2 un poco mas largo
+3) prueba de mensaje 3 para que sirva de prueba
+4) jksdhfksdj hskdfjhsdfkj skjfdsdkjfhsdf  ksjfhksjdfhsd kjsdfhkjsfh s fkjshf ksjd fh
+5) este mensaje es un poco mas lindo
+6) este es el ultimo mensaje en txt
+7) ya esta
+8) gracias

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Un Ramo para Vos</title>
+<title>Ramos para Vos</title>
 <style>
   * {
     box-sizing: border-box;
@@ -20,14 +20,14 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
     position: relative;
-    padding: 16px;
+    padding: 24px 16px 48px;
   }
 
   .bg-particles {
-    position: absolute;
+    position: fixed;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
@@ -49,19 +49,17 @@
     100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; }
   }
 
-  .container {
+  .page-header {
     position: relative;
     z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
     width: 100%;
     max-width: 420px;
+    margin-bottom: 18px;
   }
 
   h1 {
     color: #7d1128;
-    font-size: 1.5rem;
+    font-size: 1.55rem;
     text-align: center;
     margin-bottom: 4px;
     text-shadow: 0 2px 4px rgba(255,255,255,0.75);
@@ -70,10 +68,27 @@
 
   .subtitle {
     color: #9e1b32;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
     text-align: center;
-    margin-bottom: 8px;
     opacity: 0.92;
+  }
+
+  .bouquets-list {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .bouquet-section {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
   }
 
   .bouquet-wrapper {
@@ -86,6 +101,10 @@
     box-shadow: none;
     animation: gentleSway 5s ease-in-out infinite;
     transform-origin: bottom center;
+  }
+
+  .bouquet-section:nth-child(even) .bouquet-wrapper {
+    animation-delay: -2.5s;
   }
 
   @keyframes gentleSway {
@@ -107,7 +126,6 @@
     position: absolute;
     inset: 0;
     pointer-events: none;
-    clip-path: url(#read-roses-clip);
     transition: opacity 0.35s ease;
   }
 
@@ -199,6 +217,7 @@
   }
 
   .modal-icon { font-size: 2.4rem; margin-bottom: 12px; display: inline-block; }
+  .modal-title { color: #9e1b32; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
   .modal-text { color: #3d1822; font-size: 1.12rem; line-height: 1.5; margin-bottom: 22px; word-wrap: break-word; overflow-wrap: anywhere; white-space: pre-line; }
 
   .close-btn {
@@ -218,39 +237,17 @@
 
   <div class="bg-particles" id="particles"></div>
 
-  <div class="container">
-    <h1>Un ramo para vos 🌹</h1>
-    <p class="subtitle">Tocá cada rosa para descubrir su mensaje</p>
+  <header class="page-header">
+    <h1>Ramos para vos 🌹</h1>
+    <p class="subtitle">Deslizá y tocá cada rosa para descubrir su mensaje</p>
+  </header>
 
-    <div class="bouquet-wrapper" id="bouquet-wrapper">
-      <img
-        id="bouquet-img"
-        class="bouquet-img"
-        src="./ramo-rosas.png"
-        alt="Ramo de rosas"
-      >
-      <img
-        id="bouquet-white-img"
-        class="bouquet-img white-overlay"
-        src="./ramo-rosas-blancas.png"
-        alt=""
-        aria-hidden="true"
-      >
-
-      <svg class="clip-defs" aria-hidden="true">
-        <defs>
-          <clipPath id="read-roses-clip" clipPathUnits="objectBoundingBox"></clipPath>
-        </defs>
-      </svg>
-
-      <div class="roses-overlay" id="roses-overlay"></div>
-      <div class="bouquet-label" id="bouquet-label">Ramo 1</div>
-    </div>
-  </div>
+  <main class="bouquets-list" id="bouquets-list"></main>
 
   <div class="modal-overlay" id="modal" role="dialog" aria-modal="true">
     <div class="modal-card">
       <div class="modal-icon" id="modal-icon">🌹</div>
+      <div class="modal-title" id="modal-title"></div>
       <p class="modal-text" id="modal-text"></p>
       <button class="close-btn" id="close-btn" type="button">Cerrar</button>
     </div>
@@ -264,12 +261,14 @@ ramo 1: Ramo 1
 3) prueba de mensaje 3 para que sirva de prueba
 4) jksdhfksdj hskdfjhsdfkj skjfdsdkjfhsdf  ksjfhksjdfhsd kjsdfhkjsfh s fkjshf ksjd fh
 5) este mensaje es un poco mas lindo
-6) este es el ultimo mensaje
+6) este es el ultimo mensaje en txt
   </script>
 
 <script>
   const RED_BOUQUET_SRC = "./ramo-rosas.png";
   const WHITE_BOUQUET_SRC = "./ramo-rosas-blancas.png";
+  const MAX_BOUQUETS = 10;
+  const STORAGE_KEY = "ramos_rosas_leidas_v1";
 
   const roseSpots = [
     { x: 40.5, y: 17.0, size: 12.5 },
@@ -282,7 +281,6 @@ ramo 1: Ramo 1
     { x: 65.5, y: 36.0, size: 16.5 }
   ];
 
-  // Polígonos aproximados en escala 0 a 1 (objectBoundingBox)
   const rosePolys = [
     "0.36,0.13 0.43,0.11 0.46,0.18 0.44,0.24 0.38,0.22",
     "0.47,0.11 0.55,0.10 0.60,0.16 0.57,0.22 0.48,0.21",
@@ -295,74 +293,122 @@ ramo 1: Ramo 1
   ];
 
   const TOTAL_ROSES = roseSpots.length;
-  let bouquetName = "Ramo 1";
-  let messages = Array(TOTAL_ROSES).fill("");
-  const readSet = new Set();
 
-  const imgEl = document.getElementById("bouquet-img");
-  const whiteImgEl = document.getElementById("bouquet-white-img");
-  const clipPathEl = document.getElementById("read-roses-clip");
-  const overlayEl = document.getElementById("roses-overlay");
-  const labelEl = document.getElementById("bouquet-label");
+  const listEl = document.getElementById("bouquets-list");
   const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modal-title");
   const modalText = document.getElementById("modal-text");
   const modalIcon = document.getElementById("modal-icon");
   const closeBtn = document.getElementById("close-btn");
 
-  imgEl.src = RED_BOUQUET_SRC;
-  whiteImgEl.src = WHITE_BOUQUET_SRC;
+  function loadReadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      const map = new Map();
+      Object.entries(parsed).forEach(([bouquetNum, indices]) => {
+        if (Array.isArray(indices)) {
+          map.set(Number(bouquetNum), new Set(indices.map(Number)));
+        }
+      });
+      return map;
+    } catch {
+      return new Map();
+    }
+  }
 
-  function updateWhiteClip() {
-    clipPathEl.innerHTML = [...readSet]
+  function saveReadState(readMap) {
+    try {
+      const obj = {};
+      readMap.forEach((set, bouquetNum) => {
+        obj[bouquetNum] = [...set];
+      });
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+    } catch {
+      // Ignorar si el almacenamiento está bloqueado
+    }
+  }
+
+  const readState = loadReadState();
+
+  function getBouquetReadSet(bouquetNum) {
+    if (!readState.has(bouquetNum)) {
+      readState.set(bouquetNum, new Set());
+    }
+    return readState.get(bouquetNum);
+  }
+
+  function parseBouquetsTxt(rawText) {
+    const normalized = rawText.replace(/\r\n/g, "\n");
+    const headerRegex = /(?:^|\n)\s*ramo\s*(\d+)\s*:\s*([^\n]*)/gi;
+    const matches = [...normalized.matchAll(headerRegex)];
+
+    if (matches.length === 0) {
+      const fallbackMsgs = Array(TOTAL_ROSES).fill("");
+      const msgRegex = /(?:^|\n)\s*([1-8])\)\s*([\s\S]*?)(?=(?:\n\s*[1-8]\)\s*|$))/g;
+      let m;
+      while ((m = msgRegex.exec(normalized)) !== null) {
+        const idx = Number(m[1]) - 1;
+        if (idx >= 0 && idx < TOTAL_ROSES) fallbackMsgs[idx] = m[2].trim();
+      }
+      return [{ num: 1, name: "Ramo 1", messages: fallbackMsgs }];
+    }
+
+    const bouquets = [];
+    for (let i = 0; i < matches.length && bouquets.length < MAX_BOUQUETS; i++) {
+      const current = matches[i];
+      const num = Number(current[1]);
+      const name = (current[2] || "").trim() || `Ramo ${num}`;
+      const startIdx = current.index + current[0].length;
+      const endIdx = i + 1 < matches.length ? matches[i + 1].index : normalized.length;
+      const block = normalized.slice(startIdx, endIdx);
+
+      const messages = Array(TOTAL_ROSES).fill("");
+      const msgRegex = /(?:^|\n)\s*([1-8])\)\s*([\s\S]*?)(?=(?:\n\s*[1-8]\)\s*|$))/g;
+      let m;
+      while ((m = msgRegex.exec(block)) !== null) {
+        const roseIdx = Number(m[1]) - 1;
+        if (roseIdx >= 0 && roseIdx < TOTAL_ROSES) {
+          messages[roseIdx] = m[2].trim();
+        }
+      }
+
+      bouquets.push({ num, name, messages });
+    }
+
+    return bouquets;
+  }
+
+  async function loadBouquetsFromTxt() {
+    try {
+      const res = await fetch("./mensajes.txt", { cache: "no-store" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const text = await res.text();
+      return parseBouquetsTxt(text);
+    } catch (err) {
+      if (location.protocol === "file:") {
+        const localEl = document.getElementById("mensajes-local");
+        if (localEl && localEl.textContent.trim()) {
+          return parseBouquetsTxt(localEl.textContent);
+        }
+      }
+      console.warn("No se pudo cargar mensajes.txt por fetch:", err);
+      return [{ num: 1, name: "Ramo 1", messages: Array(TOTAL_ROSES).fill("") }];
+    }
+  }
+
+  function updateBouquetClip(bouquetNum, clipPathEl) {
+    const set = getBouquetReadSet(bouquetNum);
+    clipPathEl.innerHTML = [...set]
       .filter((i) => rosePolys[i])
       .map((i) => `<polygon points="${rosePolys[i]}"></polygon>`)
       .join("");
   }
 
-  function parseMessagesTxt(rawText) {
-    const normalized = rawText.replace(/\r\n/g, "\n");
-    const nameMatch = normalized.match(/(?:^|\n)\s*ramo\s*1\s*:\s*([^\n]+)/i);
-    if (nameMatch && nameMatch[1].trim()) bouquetName = nameMatch[1].trim();
-
-    const parsed = Array(TOTAL_ROSES).fill("");
-    const regex = /(?:^|\n)\s*([1-8])\)\s*([\s\S]*?)(?=(?:\n\s*[1-8]\)\s*|$))/g;
-    let match;
-    while ((match = regex.exec(normalized)) !== null) {
-      const idx = Number(match[1]) - 1;
-      if (idx >= 0 && idx < TOTAL_ROSES) parsed[idx] = match[2].trim();
-    }
-    return parsed;
-  }
-
-  async function loadMessagesFromTxt() {
-    try {
-      const res = await fetch("./mensajes.txt", { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const text = await res.text();
-      messages = parseMessagesTxt(text);
-    } catch (err) {
-      if (location.protocol === "file:") {
-        const localEl = document.getElementById("mensajes-local");
-        if (localEl && localEl.textContent.trim()) {
-          messages = parseMessagesTxt(localEl.textContent);
-        }
-      }
-      console.warn("No se pudo cargar mensajes.txt por fetch:", err);
-    }
-  }
-
-  function handleRoseSelect(idx, btnEl) {
-    if (!readSet.has(idx)) {
-      readSet.add(idx);
-      btnEl.classList.add("read");
-      updateWhiteClip();
-    }
-
-    const msg = (messages[idx] || "").trim();
-    if (!msg) return;
-
+  function openModal(bouquetName, roseIdx, msg) {
+    modalTitle.textContent = `${bouquetName} · Rosa ${roseIdx + 1}`;
     modalText.textContent = msg;
-    modalIcon.textContent = idx === TOTAL_ROSES - 1 ? "💖" : "🌹";
+    modalIcon.textContent = roseIdx === TOTAL_ROSES - 1 ? "💖" : "🌹";
     modal.classList.add("active");
   }
 
@@ -378,23 +424,87 @@ ramo 1: Ramo 1
     if (e.key === "Escape") closeModal();
   });
 
-  function renderHotspots() {
-    overlayEl.innerHTML = "";
+  function renderBouquets(bouquets) {
+    listEl.innerHTML = "";
 
-    roseSpots.forEach((spot, idx) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "rose-hotspot";
-      btn.setAttribute("aria-label", `Seleccionar rosa ${idx + 1}`);
-      btn.style.left = `${spot.x}%`;
-      btn.style.top = `${spot.y}%`;
-      btn.style.width = `${spot.size}%`;
-      btn.style.height = `${spot.size}%`;
+    bouquets.forEach((bouquet, sectionIdx) => {
+      const clipId = `read-roses-clip-${bouquet.num}-${sectionIdx}`;
 
-      if (readSet.has(idx)) btn.classList.add("read");
+      const section = document.createElement("section");
+      section.className = "bouquet-section";
 
-      btn.addEventListener("click", () => handleRoseSelect(idx, btn));
-      overlayEl.appendChild(btn);
+      const wrapper = document.createElement("div");
+      wrapper.className = "bouquet-wrapper";
+
+      const baseImg = document.createElement("img");
+      baseImg.className = "bouquet-img";
+      baseImg.src = RED_BOUQUET_SRC;
+      baseImg.alt = `Ramo ${bouquet.name}`;
+
+      const whiteImg = document.createElement("img");
+      whiteImg.className = "bouquet-img white-overlay";
+      whiteImg.src = WHITE_BOUQUET_SRC;
+      whiteImg.alt = "";
+      whiteImg.setAttribute("aria-hidden", "true");
+      whiteImg.style.clipPath = `url(#${clipId})`;
+
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("class", "clip-defs");
+      svg.setAttribute("aria-hidden", "true");
+
+      const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+      const clipPathEl = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+      clipPathEl.setAttribute("id", clipId);
+      clipPathEl.setAttribute("clipPathUnits", "objectBoundingBox");
+      defs.appendChild(clipPathEl);
+      svg.appendChild(defs);
+
+      const overlay = document.createElement("div");
+      overlay.className = "roses-overlay";
+
+      const readSet = getBouquetReadSet(bouquet.num);
+
+      roseSpots.forEach((spot, roseIdx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "rose-hotspot";
+        btn.setAttribute("aria-label", `Seleccionar rosa ${roseIdx + 1} de ${bouquet.name}`);
+        btn.style.left = `${spot.x}%`;
+        btn.style.top = `${spot.y}%`;
+        btn.style.width = `${spot.size}%`;
+        btn.style.height = `${spot.size}%`;
+
+        if (readSet.has(roseIdx)) btn.classList.add("read");
+
+        btn.addEventListener("click", () => {
+          if (!readSet.has(roseIdx)) {
+            readSet.add(roseIdx);
+            btn.classList.add("read");
+            saveReadState(readState);
+            updateBouquetClip(bouquet.num, clipPathEl);
+          }
+
+          const msg = (bouquet.messages[roseIdx] || "").trim();
+          if (!msg) return;
+          openModal(bouquet.name, roseIdx, msg);
+        });
+
+        overlay.appendChild(btn);
+      });
+
+      const label = document.createElement("div");
+      label.className = "bouquet-label";
+      label.textContent = bouquet.name;
+
+      wrapper.appendChild(baseImg);
+      wrapper.appendChild(whiteImg);
+      wrapper.appendChild(svg);
+      wrapper.appendChild(overlay);
+      wrapper.appendChild(label);
+      section.appendChild(wrapper);
+      listEl.appendChild(section);
+
+      updateBouquetClip(bouquet.num, clipPathEl);
     });
   }
 
@@ -412,10 +522,8 @@ ramo 1: Ramo 1
   }
 
   async function init() {
-    await loadMessagesFromTxt();
-    labelEl.textContent = bouquetName;
-    updateWhiteClip();
-    renderHotspots();
+    const bouquets = await loadBouquetsFromTxt();
+    renderBouquets(bouquets);
   }
 
   init();
